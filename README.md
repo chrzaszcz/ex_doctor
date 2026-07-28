@@ -17,7 +17,7 @@ To quickly try it out right now, copy & paste the following to your `iex`:
 
 This snippet downloads, compiles and starts two modules:
 
-- [`:tr`](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html) is the main module of [Erlang Doctor](https://hex.pm/packages/erlang_doctor), which provides all the functionality.
+- [`:tr`](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html) is the main module of [Erlang Doctor](https://hex.pm/packages/erlang_doctor), which provides all the functionality.
 - `ExDoctor` is a small Elixir module, which allows using the Erlang records defined in `tr.hrl`.
 
 The Erlang records are used to allow quick and easy pattern-matching, which is used very frequently in ExDoctor.
@@ -40,7 +40,7 @@ The [package](https://hex.pm/packages/ex_doctor) can be installed by adding `ex_
 ```elixir
 def deps do
   [
-    {:ex_doctor, "~> 0.3.2"}
+    {:ex_doctor, "~> 1.0.0"}
   ]
 end
 ```
@@ -66,7 +66,7 @@ and execute the numbered commands in the same order.
 
 In our case ExDoctor is automatically started by `mix`, but if you need to start it yourself, call `:tr.start/0`.
 
-There is also `:tr.start/1`, which accepts a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:init_options/0), including:
+There is also `:tr.start/1`, which accepts a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:init_options/0), including:
 
 - `tab`: collected traces are stored in an ETS table with this name (default: `:trace`),
 - `limit`: maximum number of traces in the table - when it is reached, tracing is stopped (default: no limit).
@@ -105,10 +105,11 @@ If you want to trace selected processes instead of all of them, you can use
 :tr.trace([Module1, Module2], [Pid1, Pid2])
 ```
 
-The `:tr.trace/1` function also accepts a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:trace_options/0), which include:
+The `:tr.trace/1` function also accepts a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:trace_options/0), which include:
 
 - `modules`: a list of module names or `{module, function, arity}` tuples. The list is empty by default.
 - `pids`: a list of Pids of processes to trace, or `:all` (default) to trace all processes.
+- `new_children`: `:none` (default), `:all` or `:first`. Allows tracing newly spawned children of `:pids` - all of them or only the first one.
 - `msg`: `:none` (default), `:all`, `:send` or `:recv`. Specifies which message events will be traced. By default no messages are traced.
 - `msg_trigger`: `:after_traced_call` (default) or `:always`. By default, traced messages in each process are stored after the first traced function call in that process. The goal is to limit the number of traced messages, which can be huge in the entire Erlang system. If you want all messages, set it to `:always`.
 
@@ -145,7 +146,7 @@ e.g. for one second with:
 ## Debugging: data analysis
 
 The collected traces are stored in an ETS table (default name: `:trace`).
-They are stored as [`tr`](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tr/0) records with the following fields:
+They are stored as [`tr`](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:tr/0) records with the following fields:
 
 - `index`: trace identifier, auto-incremented for each received trace.
 - `pid`: process ID associated with the trace.
@@ -194,7 +195,7 @@ iex(6)> :tr.select()
 ```
 
 The `:tr.select/1` function accepts a fun that is passed to `:ets.fun2ms/1`.
-This way you can limit the selection to specific items and select only some fields from the [`tr`](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tr/0) record:
+This way you can limit the selection to specific items and select only some fields from the [`tr`](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:tr/0) record:
 
 ```elixir
 iex(7)> :tr.select(fn tr(event: :call, data: [n]) when is_integer(n) -> n end)
@@ -335,7 +336,7 @@ iex(14)> :tr.tracebacks(fn tr(data: 1) -> true end, %{output: :longest})
 ]
 ```
 
-Possible [options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tb_options/0) for `:tr.tracebacks/2` include:
+Possible [options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:tb_options/0) for `:tr.tracebacks/2` include:
 
 - `tab` is the table or list, which is like the second argument of `:tr.filter/2`.
 - `output` - `:shortest` (default), `:all`, `:longest` - see above.
@@ -343,7 +344,7 @@ Possible [options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tb_options/0
 - `order` - `:top_down` (default), `:bottom_up` - call order in each tracaback; only for the `:list` format.
 - `limit` - positive integer or `:infinity` (default) - limits the number of matched traces. The actual number of tracebacks returned can be smaller unless `output` is set ot `:all`.
 
-There are also functions `:tr.traceback/1` and `:tr.traceback/2`. They set `limit` to one and return only one trace if it exists. The options for `:tr.traceback/2` are the same as for `:tr.traceback/2` except `limit`. Additionally, it is possible to pass a [`tr`](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tr/0) record (or an index) as the first argument to `:tr.traceback/1` or `:tr.traceback/2` to obtain the traceback for the provided trace event.
+There are also functions `:tr.traceback/1` and `:tr.traceback/2`. They set `limit` to one and return only one trace if it exists. The options for `:tr.traceback/2` are the same as for `:tr.traceback/2` except `limit`. Additionally, it is possible to pass a [`tr`](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:tr/0) record (or an index) as the first argument to `:tr.traceback/1` or `:tr.traceback/2` to obtain the traceback for the provided trace event.
 
 ### Trace ranges for filtered traces: `ranges`
 
@@ -365,7 +366,7 @@ iex(15)> :tr.ranges(fn tr(data: [1]) -> true end)
 ]
 ```
 
-There is also `:tr.ranges/2` - it accepts a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:range_options/0), including:
+There is also `:tr.ranges/2` - it accepts a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:range_options/0), including:
 
 - `tab` is the table or list which is like the second argument of `:tr.filter/2`,
 - `max_depth` is the maximum depth of nested calls. A message event also adds 1 to the depth.
@@ -377,7 +378,7 @@ There is also `:tr.ranges/2` - it accepts a [map of options](https://hexdocs.pm/
 When you combine the options into `%{output: :incomplete, max_depth: 1}`,
 you get all the calls which didn't return (they were still executing when tracing was stopped).
 
-There are two additional functions: `:tr.range/1` and `:tr.range/2`, which return only one range if it exists. It is possible to pass a [`tr`](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:tr/0) record or an index as the first argument to `:tr.range/1` or `:tr.range/2` as well.
+There are two additional functions: `:tr.range/1` and `:tr.range/2`, which return only one range if it exists. It is possible to pass a [`tr`](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:tr/0) record or an index as the first argument to `:tr.range/1` or `:tr.range/2` as well.
 
 ### Calling function from a trace: `do`
 
@@ -420,7 +421,7 @@ iex(20)> :tr.prev(1)
 ```
 
 There are also more advanced variants of these fucntions: `:tr.next/2` and `:tr.prev/2`.
-As their second argument, they take a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:prev_next_options/0), including:
+As their second argument, they take a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:prev_next_options/0), including:
 
 - `tab` is the table or list (like the second argument of `:tr.filter/2`),
 - `pred` is a predicate function that should return `true` for a matching trace record.
@@ -492,14 +493,14 @@ iex(24)> :tr.sorted_call_stat(fn tr(data: [n]) when is_integer(n) -> n end)
 The first element of each tuple is the key, the rest are the same as above.
 
 There is `:tr.sorted_call_stat/2` as well.
-The second argument of this function is a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:sorted_call_stat_options/0), including:
+The second argument of this function is a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:sorted_call_stat_options/0), including:
 
 - `sort_by` is the field to sort by: `:count`, `:acc_time` (default) or `:own_time`.
 - `order` is `:asc` or `:desc` (default).
 - `limit` is the maximum number of rows returned: a positive integer or `:infinity` (default).
 
 To pretty-print the statistics, use `:tr.print_sorted_call_stat/1`.
-There is `:tr.print_sorted_call_stat/2` as well with the same [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:sorted_call_stat_options/0) as `:tr.sorted_call_stat/2`.
+There is `:tr.print_sorted_call_stat/2` as well with the same [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:sorted_call_stat_options/0) as `:tr.sorted_call_stat/2`.
 
 For example, we can only print the top 3 items:
 
@@ -551,7 +552,7 @@ and `count` is the number of times the tree repeated. The list is sorted by `tim
 In the example above `fib(2)` was called twice and `fib(1)` was called 3 times,
 what already shows that the recursive implementation is suboptimal.
 
-There is also `:tr.top_call_trees/1`, which takes a [map of options](https://hexdocs.pm/erlang_doctor/0.3.2/tr.html#t:top_call_trees_options/0), including:
+There is also `:tr.top_call_trees/1`, which takes a [map of options](https://hexdocs.pm/erlang_doctor/1.0.0/tr.html#t:top_call_trees_options/0), including:
 - `output` - `:reduced` by default, but it can be set to `:complete` where subtrees of already listed trees are also listed.
 - `min_count` - minimum number of times a tree has to occur to be listed, the default is 2.
 - `min_time` - minimum accumulated time for a tree, by default there is no minimum.
