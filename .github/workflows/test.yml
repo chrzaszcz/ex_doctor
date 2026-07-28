@@ -1,0 +1,38 @@
+name: Test
+on: [push, pull_request]
+
+jobs:
+  test:
+    name: Run Mix Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - elixir: "1.16.3"
+            otp: "26"
+          - elixir: "1.17.3"
+            otp: "27"
+          - elixir: "1.18.4"
+            otp: "27"
+          - elixir: "1.19.5"
+            otp: "28"
+          - elixir: "1.20.2"
+            otp: "29"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up BEAM
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+
+      - name: Fetch dependencies
+        run: mix deps.get
+
+      - name: Check formatting
+        run: mix format --check-formatted
+
+      - name: Run Mix Test
+        run: mix test
