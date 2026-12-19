@@ -1,7 +1,7 @@
 defmodule ExDoctor.MixProject do
   use Mix.Project
 
-  @version "1.0.0"
+  @version "1.1.0"
 
   def project do
     [
@@ -45,6 +45,7 @@ defmodule ExDoctor.MixProject do
   defp docs do
     [
       main: "readme",
+      source_ref: @version,
       extras: ["README.md"]
     ]
   end
